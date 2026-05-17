@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+
+    <title>Admin - The gioi dien thoai</title>
+    <link rel="shortcut icon" href="img/favicon.ico" />
+
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"
+      crossorigin="anonymous"
+    />
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.7.3/Chart.min.js"></script>
+
+    <link rel="stylesheet" href="css/admin/style.css" />
+    <link rel="stylesheet" href="css/admin/progress.css" />
+
+    <script src="data/products.js"></script>
+    <script src="js/classes.js"></script>
+    <script src="js/dungchung.js"></script>
+    <script src="js/admin.js"></script>
+
+    <style>
+      .table-toolbar {
+        display: flex;
+        justify-content: space-between; /* Đẩy tìm kiếm sang trái, nút thêm sang phải */
+        align-items: center;
+        background-color: #1a233a; /* Màu nền tối khớp với theme admin */
+        padding: 12px 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        border: 1px solid #2e3b52;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+      }
+
+      .toolbar-search-group {
+        display: flex;
+        gap: 10px; /* Khoảng cách giữa ô select và ô input */
+        align-items: center;
+        flex: 1;
+      }
+
+      .table-toolbar select {
+        padding: 10px 15px;
+        background-color: #243049;
+        border: 1px solid #405067;
+        color: #ffffff;
+        border-radius: 6px;
+        outline: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .table-toolbar input[type="text"],
+      .table-toolbar input[type="date"] {
+        padding: 10px 15px;
+        background-color: #243049;
+        border: 1px solid #405067;
+        color: #ffffff;
+        border-radius: 6px;
+        outline: none;
+        transition: all 0.3s ease;
+      }
+
+      .table-toolbar input[type="text"] {
+        width: 280px;
+      }
+
+      .table-toolbar select:focus,
+      .table-toolbar input:focus {
+        border-color: #ff9f43; /* Đổi màu viền cam khi click vào */
+        box-shadow: 0 0 5px rgba(255, 159, 67, 0.5);
+      }
+
+      .btn-them-hanh-dong {
+        padding: 10px 20px;
+        background-color: #28c76f; /* Màu xanh lá chuẩn công nghiệp */
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 4px rgba(40, 199, 111, 0.3);
+      }
+
+      .btn-them-hanh-dong:hover {
+        background-color: #20a65b; /* Đậm hơn tí khi rê chuột vào */
+        transform: translateY(-1px); /* Nút nhấc lên nhẹ nhìn rất sống động */
+      }
+
+      .timTheoNgay {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #ffffff;
+      }
+
+      .timTheoNgay button {
+        padding: 10px 15px;
+        background-color: #ff9f43;
+        border: none;
+        color: white;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.3s;
+      }
+
+      .timTheoNgay button:hover {
+        background-color: #e0852b;
+      }
+    </style>
+  </head>
+
+  <body class="theme-dark">
+    <div class="admin-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <p class="brand-kicker">Control Center</p>
+          <h2>SmartPhone Store</h2>
+          <span>Admin workspace</span>
+        </div>
+
+        <ul class="nav">
+          <li class="nav-title">MENU</li>
+          <li class="nav-item">
+            <a class="nav-link active"><i class="fa fa-home"></i> Trang Chu</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link"><i class="fa fa-th-large"></i> San Pham</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link"><i class="fa fa-file-text-o"></i> Don Hang</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link"
+              ><i class="fa fa-address-book-o"></i> Khach Hang</a
+            >
+          </li>
+          <li class="nav-item">
+            <a class="nav-link"><i class="fa fa-picture-o"></i> Banner</a>
+          </li>
+
+          <li class="nav-item">
+            <hr />
+          </li>
+
+          <li class="nav-item">
+            <a
+              href="index.html"
+              class="nav-link"
+              onclick="
+                logOutAdmin();
+                return true;
+              "
+            >
+              <i class="fa fa-arrow-left"></i> Dang xuat
+            </a>
+          </li>
+        </ul>
+      </aside>
+
+      <div class="content-area">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Admin panel</p>
+            <h1 id="pageTitle">Tong quan he thong</h1>
+          </div>
+
+          <div class="topbar-actions">
+            <label class="theme-toggle" for="themeToggle">
+              <i class="fa fa-sun-o"></i>
+              <span id="themeLabel">Dark mode</span>
+              <span class="switch switch-lg">
+                <input
+                  type="checkbox"
+                  id="themeToggle"
+                  onchange="toggleAdminTheme()"
+                />
+                <span class="slider round"></span>
+              </span>
+              <i class="fa fa-moon-o"></i>
+            </label>
+          </div>
+        </header>
+
+        <div class="main">
+          <div class="home">
+            <section class="hero-panel">
+              <div>
+                <p class="eyebrow">Dashboard</p>
+                <h2>Quan ly cua hang tren mot man hinh</h2>
+                <p class="hero-copy">
+                  Theo doi don hang, khach hang va san pham trong giao dien gon
+                  hon, de doc hon.
+                </p>
+              </div>
+              <div class="hero-badge">
+                <span>Mode</span>
+                <strong id="heroThemeText">Dark</strong>
+              </div>
+            </section>
+
+            <section class="stats-grid" id="adminStats"></section>
+
+            <div class="canvasContainer"><canvas id="myChart1"></canvas></div>
+            <div class="canvasContainer"><canvas id="myChart2"></canvas></div>
+            <div class="canvasContainer"><canvas id="myChart3"></canvas></div>
+            <div class="canvasContainer"><canvas id="myChart4"></canvas></div>
+          </div>
+
+          <div class="sanpham">
+            <div class="table-toolbar">
+              <div class="toolbar-search-group">
+                <select name="kieuTimSanPham">
+                  <option value="ma">Tim theo ma</option>
+                  <option value="ten">Tim theo ten</option>
+                </select>
+                <input
+                  type="text"
+                  placeholder="Tim kiem san pham..."
+                  onkeyup="timKiemSanPham(this)"
+                />
+              </div>
+
+              <button
+                class="btn-them-hanh-dong"
+                onclick="
+                  document.getElementById('khungThemSanPham').style.transform =
+                    'scale(1)';
+                  autoMaSanPham();
+                "
+              >
+                <i class="fa fa-plus-square"></i> Them san pham
+              </button>
+            </div>
+
+            <table class="table-header">
+              <tr>
+                <th
+                  title="Sap xep"
+                  style="width: 5%"
+                  onclick="sortProductsTable('stt')"
+                >
+                  Stt <i class="fa fa-sort"></i>
+                </th>
+                <th
+                  title="Sap xep"
+                  style="width: 10%"
+                  onclick="sortProductsTable('masp')"
+                >
+                  Ma <i class="fa fa-sort"></i>
+                </th>
+                <th
+                  title="Sap xep"
+                  style="width: 40%"
+                  onclick="sortProductsTable('ten')"
+                >
+                  Ten <i class="fa fa-sort"></i>
+                </th>
+                <th
+                  title="Sap xep"
+                  style="width: 15%"
+                  onclick="sortProductsTable('gia')"
+                >
+                  Gia <i class="fa fa-sort"></i>
+                </th>
+                <th
+                  title="Sap xep"
+                  style="width: 15%"
+                  onclick="sortProductsTable('khuyenmai')"
+                >
+                  Khuyen mai <i class="fa fa-sort"></i>
+                </th>
+                <th style="width: 15%">Hanh dong</th>
+              </tr>
+            </table>
+
+            <div class="table-content"></div>
+
+            <div id="khungThemSanPham" class="overlay">
+              <span
+                class="close"
+                onclick="this.parentElement.style.transform = 'scale(0)'"
+                >&times;</span
+              >
+              <table
+                class="overlayTable table-outline table-content table-header"
+              >
+                <tr>
+                  <th colspan="2">Them San Pham</th>
+                </tr>
+                <tr>
+                  <td>Ma san pham:</td>
+                  <td><input type="text" id="maspThem" /></td>
+                </tr>
+                <tr>
+                  <td>Ten san pham:</td>
+                  <td><input type="text" /></td>
+                </tr>
+                <tr>
+                  <td>Hang:</td>
+                  <td>
+                    <select
+                      name="chonCompany"
+                      onchange="autoMaSanPham(this.value)"
+                    >
+                      <script>
+                        var company = [
+                          "Apple",
+                          "Samsung",
+                          "Oppo",
+                          "Nokia",
+                          "Huawei",
+                          "Xiaomi",
+                          "Realme",
+                          "Vivo",
+                          "Philips",
+                          "Mobell",
+                          "Mobiistar",
+                          "Itel",
+                          "Coolpad",
+                          "HTC",
+                          "Motorola",
+                        ];
+                        for (var c of company) {
+                          document.writeln(
+                            `<option value="` + c + `">` + c + `</option>`,
+                          );
+                        }
+                      </script>
+                    </select>
+                  </td>
+                </tr>
+                <tr>
+                  <td>Hinh:</td>
+                  <td>
+                    <img
+                      class="hinhDaiDien"
+                      id="anhDaiDienSanPhamThem"
+                      src=""
+                    />
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onchange="
+                        capNhatAnhSanPham(this.files, 'anhDaiDienSanPhamThem')
+                      "
+                    />
+                  </td>
+                </tr>
+                <tr>
+                  <td>Gia tien:</td>
+                  <td><input type="text" /></td>
+                </tr>
+                <tr>
+                  <td>So sao (so nguyen 0->5):</td>
+                  <td><input type="text" /></td>
+                </tr>
+                <tr>
+                  <td>Danh gia (so nguyen):</td>
+                  <td><input type="text" /></td>
+                </tr>
+                <tr>
+                  <td>Khuyen mai:</td>
+                  <td>
+                    <select>
+                      <option value="">Khong</option>
+                      <option value="tragop">Tra gop</option>
+                      <option value="giamgia">Giam gia</option>
+                      <option value="giareonline">Gia re online</option>
+                      <option value="moiramat">Moi ra mat</option>
+                    </select>
+                  </td>
+                </tr>
+                <tr>
+                  <td>Gia tri khuyen mai:</td>
+                  <td><input type="text" placeholder="" /></td>
+                </tr>
+                <tr>
+                  <th colspan="2">Thong so ky thuat</th>
+                </tr>
+                <tr>
+                  <td>Kich thuoc man hinh</td>
+                  <td><input type="text" /></td>
+                </tr>
+                <tr>
+                  <td>Cong nghệ man hinh</td>
+                  <td><input type="text" /></td>
+                </tr>
+                <tr>
+                  <td>Camara sau:</td>
+                  <td><input type="text" /></td>
+                </tr>
+                <tr>
+                  <td>Camara truoc:</td>
+                  <td><input type="text" /></td>
+                </tr>
+                <tr>
+                  <td>Chipset</td>
+                  <td><input type="text" /></td>
+                </tr>
+                <tr>
+                  <td>Bo nho trong</td>
+                  <td><input type="text" /></td>
+                </tr>
+                <tr>
+                  <td>Pin</td>
+                  <td><input type="text" /></td>
+                </tr>
+                <tr>
+                  <td>He dieu hanh</td>
+                  <td><input type="text" /></td>
+                </tr>
+                <tr>
+                  <td>Do phan gia man hinh</td>
+                  <td><input type="text" /></td>
+                </tr>
+                <tr>
+                  <td>Tinh nang man hinh</td>
+                  <td><input type="text" /></td>
+                </tr>
+                <tr>
+                  <td colspan="2" class="table-footer">
+                    <button onclick="themSanPham()">THEM</button>
+                  </td>
+                </tr>
+              </table>
+            </div>
+            <div id="khungSuaSanPham" class="overlay"></div>
+          </div>
+
+          <div class="donhang">
+            <div class="table-toolbar">
+              <div class="timTheoNgay">
+                Tu ngay: <input type="date" id="fromDate" /> Den ngay:
+                <input type="date" id="toDate" />
+                <button onclick="locDonHangTheoKhoangNgay()">
+                  <i class="fa fa-search"></i> Tim
+                </button>
+              </div>
+
+              <div
+                class="toolbar-search-group"
+                style="justify-content: flex-end; gap: 10px"
+              >
+                <select name="kieuTimDonHang">
+                  <option value="ma">Tim theo ma don</option>
+                  <option value="khachhang">Tim theo ten khach hang</option>
+                  <option value="trangThai">Tim theo trang thai</option>
+                </select>
+                <input
+                  type="text"
+                  placeholder="Tim kiem don hang..."
+                  onkeyup="timKiemDonHang(this)"
+                />
+              </div>
+            </div>
+
+            <table class="table-header">
+              <tr>
+                <th
+                  title="Sap xep"
+                  style="width: 5%"
+                  onclick="sortDonHangTable('stt')"
+                >
+                  Stt <i class="fa fa-sort"></i>
+                </th>
+                <th
+                  title="Sap xep"
+                  style="width: 13%"
+                  onclick="sortDonHangTable('madon')"
+                >
+                  Ma don <i class="fa fa-sort"></i>
+                </th>
+                <th
+                  title="Sap xep"
+                  style="width: 7%"
+                  onclick="sortDonHangTable('khach')"
+                >
+                  Khach <i class="fa fa-sort"></i>
+                </th>
+                <th
+                  title="Sap xep"
+                  style="width: 20%"
+                  onclick="sortDonHangTable('sanpham')"
+                >
+                  San pham <i class="fa fa-sort"></i>
+                </th>
+                <th
+                  title="Sap xep"
+                  style="width: 15%"
+                  onclick="sortDonHangTable('tongtien')"
+                >
+                  Tong tien <i class="fa fa-sort"></i>
+                </th>
+                <th
+                  title="Sap xep"
+                  style="width: 10%"
+                  onclick="sortDonHangTable('ngaygio')"
+                >
+                  Ngay gio <i class="fa fa-sort"></i>
+                </th>
+                <th
+                  title="Sap xep"
+                  style="width: 10%"
+                  onclick="sortDonHangTable('trangthai')"
+                >
+                  Trang thai <i class="fa fa-sort"></i>
+                </th>
+                <th style="width: 10%">Hanh dong</th>
+              </tr>
+            </table>
+
+            <div class="table-content"></div>
+          </div>
+
+          <div class="khachhang">
+            <div class="table-toolbar">
+              <div class="toolbar-search-group">
+                <select name="kieuTimKhachHang">
+                  <option value="ten">Tim theo ho ten</option>
+                  <option value="email">Tim theo email</option>
+                  <option value="taikhoan">Tim theo tai khoan</option>
+                </select>
+                <input
+                  type="text"
+                  placeholder="Tim kiem khach hang..."
+                  onkeyup="timKiemNguoiDung(this)"
+                />
+              </div>
+
+              <button class="btn-them-hanh-dong" onclick="openThemNguoiDung()">
+                <i class="fa fa-plus-square"></i> Them nguoi dung
+              </button>
+            </div>
+
+            <table class="table-header">
+              <tr>
+                <th
+                  title="Sap xep"
+                  style="width: 5%"
+                  onclick="sortKhachHangTable('stt')"
+                >
+                  Stt <i class="fa fa-sort"></i>
+                </th>
+                <th
+                  title="Sap xep"
+                  style="width: 15%"
+                  onclick="sortKhachHangTable('hoten')"
+                >
+                  Ho ten <i class="fa fa-sort"></i>
+                </th>
+                <th
+                  title="Sap xep"
+                  style="width: 20%"
+                  onclick="sortKhachHangTable('email')"
+                >
+                  Email <i class="fa fa-sort"></i>
+                </th>
+                <th
+                  title="Sap xep"
+                  style="width: 20%"
+                  onclick="sortKhachHangTable('taikhoan')"
+                >
+                  Tai khoan <i class="fa fa-sort"></i>
+                </th>
+                <th
+                  title="Sap xep"
+                  style="width: 10%"
+                  onclick="sortKhachHangTable('matkhau')"
+                >
+                  Mat khau <i class="fa fa-sort"></i>
+                </th>
+                <th style="width: 10%">Hanh dong</th>
+              </tr>
+            </table>
+
+            <div class="table-content"></div>
+          </div>
+
+          <div class="banner main-item" style="display: none">
+            <div class="table-content"></div>
+
+            <div
+              class="add-banner-form"
+              style="
+                margin-top: 30px;
+                padding: 20px;
+                background: rgba(255, 255, 255, 0.05);
+                border-radius: 8px;
+              "
+            >
+              <h3
+                id="formBannerTitle"
+                style="margin-bottom: 15px; color: #ff9f43"
+              >
+                Thêm Banner Mới
+              </h3>
+
+              <input type="hidden" id="editBannerIndex" value="-1" />
+
+              <div style="margin-bottom: 10px">
+                <label>Chọn hình ảnh:</label><br />
+                <input
+                  type="file"
+                  id="inputAnhBanner"
+                  accept="image/*"
+                  style="margin-top: 5px"
+                />
+                <div id="previewAnhBanner" style="margin-top: 5px"></div>
+              </div>
+
+              <div style="margin-bottom: 10px">
+                <label>Liên kết đến bộ lọc hãng sản xuất:</label><br />
+                <select
+                  id="inputLinkBanner"
+                  style="
+                    width: 100%;
+                    padding: 8px;
+                    margin-top: 5px;
+                    background: #252f3f;
+                    border: 1px solid #405067;
+                    color: white;
+                    border-radius: 4px;
+                  "
+                >
+                  <option value="index.html">
+                    Mặc định (Trang chủ không lọc)
+                  </option>
+                  <option value="index.html?company=Apple">
+                    Hãng Apple (iPhone)
+                  </option>
+                  <option value="index.html?company=Samsung">
+                    Hãng Samsung
+                  </option>
+                  <option value="index.html?company=Oppo">Hãng Oppo</option>
+                  <option value="index.html?company=Nokia">Hãng Nokia</option>
+                  <option value="index.html?company=Huawei">Hãng Huawei</option>
+                  <option value="index.html?company=Xiaomi">Hãng Xiaomi</option>
+                  <option value="index.html?company=Realme">Hãng Realme</option>
+                  <option value="index.html?company=Vivo">Hãng Vivo</option>
+                </select>
+              </div>
+
+              <div style="margin-bottom: 15px">
+                <label>Ngày hết hạn hiển thị:</label><br />
+                <input
+                  type="date"
+                  id="inputNgayHetHan"
+                  style="
+                    width: 100%;
+                    padding: 8px;
+                    margin-top: 5px;
+                    background: #252f3f;
+                    border: 1px solid #405067;
+                    color: white;
+                  "
+                />
+              </div>
+
+              <button
+                id="btnLuuBanner"
+                onclick="themHoacSuaBanner()"
+                style="
+                  padding: 10px 20px;
+                  background: #28c76f;
+                  color: white;
+                  border: none;
+                  border-radius: 4px;
+                  cursor: pointer;
+                "
+              >
+                <i class="fa fa-plus"></i> Lưu Banner
+              </button>
+
+              <button
+                id="btnHuySuaBanner"
+                onclick="huySuaBanner()"
+                style="
+                  padding: 10px 20px;
+                  background: #ea5455;
+                  color: white;
+                  border: none;
+                  border-radius: 4px;
+                  cursor: pointer;
+                  display: none;
+                  margin-left: 10px;
+                "
+              >
+                Hủy
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <footer></footer>
+  </body>
+</html>
